@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "sit_min": {
+      "label": "Sit (min)",
+      "type": "integer",
+      "default": 30,
+      "min": 1,
+      "max": 240
+    },
+    "stand_min": {
+      "label": "Stand (min)",
+      "type": "integer",
+      "default": 30,
+      "min": 1,
+      "max": 240
+    },
+    "prewarn_sec": {
+      "label": "Pre-warning (sec)",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 120
+    },
+    "animated": {
+      "label": "Animations",
+      "type": "boolean",
+      "default": true
+    },
+    "move_desk": {
+      "label": "Move Desk (ESPHome)",
+      "type": "boolean",
+      "default": false
+    },
+    "desk_host": {
+      "label": "Desk IP / Host",
+      "type": "string",
+      "default": "desk.local",
+      "max_length": 64
+    },
+    "standing_above_cm": {
+      "label": "Standing Above (cm)",
+      "type": "integer",
+      "default": 90,
+      "min": 60,
+      "max": 130
+    }
+  }
+}

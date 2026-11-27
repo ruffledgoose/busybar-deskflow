@@ -1,0 +1,90 @@
+# Minimal ESPHome configuration for a LoctekMotion / FlexiSpot standing desk
+# compatible with DeskFlow on the BUSY Bar.
+#
+# Based on iMicknl/LoctekMotion_IoT (MIT): https://github.com/iMicknl/LoctekMotion_IoT
+#
+# DeskFlow only needs:
+#   - web_server on port 80
+#   - sensor "Desk Height"  (GET /sensor/Desk%20Height)
+#   - button "Sit"          (POST /button/Sit/press)
+#   - button "Stand"        (POST /button/Stand/press)
+
+substitutions:
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+
+esphome:
+  name: desk
+  friendly_name: Standing Desk
+  on_boot:
+    priority: -10
+    then:
+      - button.press: button_wake
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# Required by DeskFlow to read height and trigger Sit/Stand over your local network.
+web_server:
+  port: 80
+
+external_components:
+  source: github://iMicknl/LoctekMotion_IoT
+  components: [loctekmotion_desk_height]
+
+uart:
+  id: desk_uart
+  baud_rate: 9600
+  tx_pin: ${tx_pin}
+  rx_pin: ${rx_pin}
+
+# Keeps the desk controller awake so height readings are reported over UART.
+switch:
+  - platform: gpio
+    name: "Virtual Screen"
+    pin:
+      number: GPIO23
+      mode: OUTPUT
+    restore_mode: ALWAYS_ON
+    internal: true
+
+sensor:
+  - platform: loctekmotion_desk_height
+    id: desk_height
+    name: "Desk Height"
+
+button:
+  - platform: template
+    name: "Sit"
+    on_press:
+      - uart.write:
+          id: desk_uart
+          data: [0x9b, 0x06, 0x02, 0x00, 0x01, 0xac, 0x60, 0x9d]
+
+  - platform: template
+    name: "Stand"
+    on_press:
+      - uart.write:
+          id: desk_uart
+          data: [0x9b, 0x06, 0x02, 0x10, 0x00, 0xac, 0xac, 0x9d]
+
+  - platform: template
+    name: "Wake Screen"
+    id: button_wake
+    internal: true
+    on_press:
+      - uart.write:
+          id: desk_uart
+          data: [0x9b, 0x06, 0x02, 0x00, 0x00, 0x6c, 0xa1, 0x9d]
