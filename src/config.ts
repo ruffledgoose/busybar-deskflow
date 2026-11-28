@@ -1,4 +1,4 @@
-/** ESP32 "schreibtisch" (ESPHome web_server) entity names. */
+/** ESPHome web_server entity names for the standing desk. */
 export const DESK = {
   /** sensor "Desk Height": current height in cm. */
   heightSensor: "Desk Height",
